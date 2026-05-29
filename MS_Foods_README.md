@@ -1,8 +1,9 @@
 # MS Foods — Shop Management Web App
 
-A mobile-first web application for MS Foods Pakistan to manage shops, distributors, staff, and areas. Built with Next.js and Supabase.
+A mobile-first web application for MS Foods Pakistan to manage shops, distributors, staff, and areas. Built with Next.js 14, Supabase, and shadcn/ui.
 
-make sure that we always use the shadcn for component and make the resubale components and also make it loading friendly not put alot of the requests use the best practices so the api requests have max 10 sec time and also 
+**Development principles:** Use shadcn primitives + reusable wrappers in `src/components/common/`. Mobile-first layout (44px tap targets, bottom nav). Minimize round-trips — batch reads, cache with `unstable_cache`, show loading states (`LoadingButton`, skeletons). Cap Supabase calls at **10 seconds** (abort or timeout + user-friendly error).
+
 ---
 
 ## Project Overview
@@ -220,62 +221,74 @@ create policy "auth_all" on shop_photos for all using (auth.role() = 'authentica
 ## Project Folder Structure
 
 ```
-ms-foods/
-|--src/
-├── app/
-│   ├── (auth)/
-│   │   ├── login/
-│   │   │   └── page.tsx           # Login page
-│   │   └── forgot-password/
-│   │       └── page.tsx           # Forgot password (OTP via Supabase)
-│   ├── (dashboard)/
-│   │   ├── layout.tsx             # Protected layout with nav
-│   │   ├── page.tsx               # Dashboard — links to all sections
-│   │   ├── shops/
-│   │   │   ├── page.tsx           # View all shops (filters + list)
-│   │   │   ├── add/
-│   │   │   │   └── page.tsx       # Add shop form
-│   │   │   └── [id]/
-│   │   │       ├── page.tsx       # Shop detail (photos, map, history)
-│   │   │       └── edit/
-│   │   │           └── page.tsx   # Edit shop
-│   │   ├── areas/
-│   │   │   ├── page.tsx           # View areas + sub areas
-│   │   │   ├── add/
-│   │   │   │   └── page.tsx       # Add area
-│   │   │   └── sub-areas/
-│   │   │       └── add/
-│   │   │           └── page.tsx   # Add sub area
-│   │   ├── distributors/
-│   │   │   ├── page.tsx           # View distributors + staff
-│   │   │   └── add/
-│   │   │       └── page.tsx       # Add distributor
-│   │   └── staff/
-│   │       └── add/
-│   │           └── page.tsx       # Add staff member (OB / SM / Both)
-├── components/
-│   ├── ShopListItem.tsx            # Single expandable shop row
-│   ├── ShopFilters.tsx             # Filter bar (area, sub area, category, etc.)
-│   ├── PhotoUpload.tsx             # Upload up to 5 photos
-│   ├── LocationInput.tsx           # Manual lat/lng entry with map link preview
-│   ├── DistributorHistoryList.tsx  # Timeline of past distributors for a shop
-│   ├── ConfirmDelete.tsx           # Delete confirmation modal
-│   └── Navbar.tsx                  # Top nav / bottom nav on mobile
-├── lib/
-│   ├── supabase/
-│   │   ├── client.ts               # Browser Supabase client
-│   │   └── server.ts               # Server Supabase client (for Server Components)
-│   ├── queries/
-│   │   ├── shops.ts                # All shop DB queries
-│   │   ├── areas.ts                # Area/sub-area queries
-│   │   ├── distributors.ts         # Distributor queries
-│   │   └── staff.ts                # Staff queries
-│   ├── pdf.ts                      # PDF export logic using jsPDF
-│   └── utils.ts                    # Helpers (format phone, open maps, etc.)
-├── middleware.ts                    # Auth guard — redirect to /login if not authed
-├── .env.local
-└── README.md
+msfood/
+├── middleware.ts                      # Auth guard (root)
+├── .env.example / .env.local
+├── components.json                    # shadcn config
+└── src/
+    ├── app/
+    │   ├── layout.tsx                 # Root layout + fonts
+    │   ├── globals.css
+    │   ├── (auth)/
+    │   │   ├── layout.tsx
+    │   │   ├── login/page.tsx         # ✅ Done
+    │   │   └── forgot-password/page.tsx  # ✅ Done
+    │   └── (dashboard)/
+    │       ├── layout.tsx             # ✅ Navbar
+    │       ├── page.tsx               # ✅ Dashboard cards
+    │       ├── shops/
+    │       │   ├── page.tsx           # ⬜ Placeholder — build in Step 7
+    │       │   ├── add/page.tsx       # ⬜ Step 8
+    │       │   └── [id]/
+    │       │       ├── page.tsx       # ⬜ Step 9
+    │       │       └── edit/page.tsx  # ⬜ Step 9
+    │       ├── areas/
+    │       │   ├── page.tsx           # ⬜ Step 5
+    │       │   ├── add/page.tsx       # ⬜ Step 5
+    │       │   └── sub-areas/add/page.tsx  # ⬜ Step 5
+    │       ├── distributors/
+    │       │   ├── page.tsx           # ⬜ Step 6
+    │       │   └── add/page.tsx       # ⬜ Step 6
+    │       └── staff/add/page.tsx     # ⬜ Step 6
+    ├── components/
+    │   ├── ui/                        # ✅ shadcn primitives (Button, Input, Dialog, …)
+    │   ├── common/                    # ✅ Reusable wrappers (FormField, SelectField, …)
+    │   ├── auth/                      # ✅ LoginForm, ForgotPasswordForm
+    │   ├── layout/                    # ✅ Navbar
+    │   └── shops/                     # ⬜ Step 7–9 (ShopListItem, ShopFilters, …)
+    ├── lib/
+    │   ├── supabase/
+    │   │   ├── client.ts              # ✅ Browser client
+    │   │   ├── server.ts              # ✅ Server client
+    │   │   └── middleware.ts          # ✅ Session refresh
+    │   ├── queries/                   # ⬜ Step 4
+    │   │   ├── shops.ts
+    │   │   ├── areas.ts
+    │   │   ├── distributors.ts
+    │   │   └── staff.ts
+    │   ├── actions/                   # ⬜ Step 4 (Server Actions + revalidatePath)
+    │   ├── pdf.ts                     # ⬜ Step 10
+    │   └── utils.ts                   # ✅ cn() — extend in Step 3
+    └── types/
+        └── database.ts                # ✅ Table types
 ```
+
+### Reusable components (already built)
+
+Import from `@/components` or `@/components/common`:
+
+| Component | Purpose |
+|-----------|---------|
+| `FormField` | Label + Input / Textarea + hint / error |
+| `SelectField` | Label + Select with `options[]` |
+| `LoadingButton` | Submit with spinner (min 44px height) |
+| `ConfirmDialog` | Delete confirmation |
+| `PageContainer` / `PageHeader` | Page shell + back link |
+| `ActionCard` | Dashboard quick links |
+| `EmptyState` | Empty lists |
+| `StaffRoleBadge` | OB / SM / Both colors |
+
+**Rule:** New UI = compose shadcn `ui/*` inside `common/*` or feature folders (`shops/*`). Do not duplicate raw `<input>` / `<button>` in pages.
 
 ---
 
@@ -441,28 +454,12 @@ Single text field: Distributor Name.
 
 ## Auth & Middleware
 
-File: `middleware.ts`
+**Status: ✅ Implemented** in `middleware.ts` + `src/lib/supabase/middleware.ts`
 
 - Runs on every request
 - If user is not authenticated → redirect to `/login`
 - If user is on `/login` and already authenticated → redirect to `/`
-- Use Supabase server-side session check with `@supabase/ssr`
-
-```ts
-// middleware.ts
-import { createServerClient } from '@supabase/ssr'
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-
-export async function middleware(request: NextRequest) {
-  // Check session — redirect to /login if not authed
-  // Redirect to / if authed and on /login
-}
-
-export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
-}
-```
+- Session refresh via `@supabase/ssr` cookie handling
 
 ---
 
@@ -472,6 +469,15 @@ export const config = {
 - Cache tag per entity type: `'shops'`, `'areas'`, `'distributors'`, `'staff'`
 - After any mutation (add/edit/delete), call `revalidatePath('/shops')` etc. to bust cache
 - Photo signed URLs: generate with 1-hour expiry on detail page
+
+### Request & loading best practices
+
+- **One fetch per page** where possible: e.g. shops list page loads shops + areas + distributors + staff in a single Server Component (parallel `Promise.all`), not four separate client `useEffect` calls.
+- **10s timeout:** Wrap Supabase calls in `src/lib/supabase/fetch-with-timeout.ts` (see Step 4). On timeout, show a toast or inline error — never hang silently.
+- **Loading UI:** Use `LoadingButton` on forms; use `loading.tsx` per route segment for list pages; use skeleton rows for shop list while streaming.
+- **Client filters:** Fetch full shop list once (cached), filter in memory on the client for instant filter changes (no refetch per dropdown).
+- **Photos:** Upload in parallel after shop insert; show progress on submit button.
+- **No polling.** Refetch only on navigation or after mutation via `revalidatePath`.
 
 ---
 
@@ -545,6 +551,8 @@ File: `lib/pdf.ts`
 // [Distributor Name] — From [date] to [date or "Current"]
 ```
 
+Use `ConfirmDialog` from `@/components/common` instead of a separate `ConfirmDelete.tsx`.
+
 ---
 
 ## Mobile Design Guidelines
@@ -609,7 +617,7 @@ Always show a confirmation modal before any delete. Modal text: "Are you sure yo
 ```bash
 # 1. Clone the repo
 git clone [repo-url]
-cd ms-foods
+cd msfood
 
 # 2. Install dependencies
 npm install
@@ -635,15 +643,21 @@ Open `http://localhost:3000` — you will be redirected to `/login`.
 
 ---
 
-## Dependencies to Install
+## Dependencies
+
+Already installed in this repo:
 
 ```bash
-npm install @supabase/supabase-js @supabase/ssr
-npm install jspdf jspdf-autotable
-npm install @types/node @types/react typescript
+npm install   # installs everything from package.json
 ```
 
-Tailwind CSS is included with Next.js default setup (`create-next-app`).
+Key packages: `next@14`, `@supabase/supabase-js`, `@supabase/ssr`, `jspdf`, `jspdf-autotable`, shadcn/ui (`@base-ui/react`, `lucide-react`, `class-variance-authority`).
+
+Add more shadcn components as needed:
+
+```bash
+npx shadcn@latest add [component-name]
+```
 
 ---
 
@@ -656,3 +670,312 @@ Tailwind CSS is included with Next.js default setup (`create-next-app`).
 - Pakistani phone numbers — no strict format validation needed. Free text is fine.
 - Category options are fixed: `A`, `A+`, `B`, `B+`. Do not make this user-configurable.
 - The PDF export does not need to be mobile-responsive. It is meant for desktop viewing/printing.
+
+---
+
+## Implementation Roadmap — Steps to Complete the Project
+
+Work through these steps in order. Each step lists files to create, acceptance criteria, and checkboxes. Mark `[x]` as you finish.
+
+**Legend:** ✅ = already in repo · ⬜ = still to build
+
+---
+
+### Step 0 — Prerequisites (you, outside the codebase)
+
+**Guide:** [`supabase/STEP0.md`](supabase/STEP0.md) · **Verify:** `npm run verify:step0`
+
+- [x] Create Supabase project (`imgxfkwnqoyhazzvethv`)
+- [ ] Run `supabase/setup.sql` then `supabase/storage.sql` in [SQL Editor](https://supabase.com/dashboard/project/imgxfkwnqoyhazzvethv/sql/new)
+- [ ] Configure Auth (disable email confirm, JWT 1200s, create admin user `sheikhahsanpgc2002@gmail.com`)
+- [x] `.env.local` configured (see `.env.example`)
+- [ ] `npm run verify:step0` passes
+- [ ] `npm run dev` — confirm `/login` loads and sign-in works
+
+---
+
+### Step 1 — Shared utilities & constants
+
+**Goal:** One place for maps links, categories, roles, and date formatting.
+
+| File | What to add |
+|------|-------------|
+| `src/lib/constants.ts` | `SHOP_CATEGORIES`, `STAFF_ROLES`, storage bucket name |
+| `src/lib/utils.ts` | `getMapsUrl(lat, lng)`, `formatDate()`, `formatPhone()` (optional) |
+| `src/lib/supabase/fetch-with-timeout.ts` | `queryWithTimeout<T>(promise, ms = 10000)` — reject after 10s |
+
+**Acceptance**
+
+- [ ] `getMapsUrl(31.5, 74.3)` returns `https://maps.google.com/?q=31.5,74.3`
+- [ ] Timeout helper used by all query functions in Step 4
+
+---
+
+### Step 2 — Loading & error UI (reusable)
+
+**Goal:** Consistent loading states without extra API calls.
+
+| File | What to add |
+|------|-------------|
+| `src/components/common/page-skeleton.tsx` | Generic list skeleton (3–5 rows) |
+| `src/components/common/error-message.tsx` | Inline error with retry button |
+| `src/app/(dashboard)/shops/loading.tsx` | Uses `PageSkeleton` |
+| `src/app/(dashboard)/areas/loading.tsx` | Same pattern |
+| `src/app/(dashboard)/distributors/loading.tsx` | Same pattern |
+
+Export new components from `src/components/common/index.ts`.
+
+**Acceptance**
+
+- [ ] Navigating to `/shops` shows skeleton before content
+- [ ] All skeletons are shadcn-friendly (muted blocks, no layout shift)
+
+---
+
+### Step 3 — Data layer (queries + server actions)
+
+**Goal:** All Supabase access goes through `src/lib/queries/*` and `src/lib/actions/*`. Pages never call `.from()` directly.
+
+#### 3a — Query modules (read, cached)
+
+| File | Functions |
+|------|-----------|
+| `src/lib/queries/areas.ts` | `getAreas()`, `getSubAreas()`, `getAreasWithSubAreas()` — tag `'areas'` |
+| `src/lib/queries/distributors.ts` | `getDistributors()` — tag `'distributors'` |
+| `src/lib/queries/staff.ts` | `getStaff()`, `getStaffByDistributor(id)` — tag `'staff'` |
+| `src/lib/queries/shops.ts` | `getShops()` with joins (area, sub_area, distributor names), `getShopById(id)`, `getShopPhotos(id)`, `getDistributorHistory(shopId)` — tag `'shops'` |
+
+Wrap each Supabase call with `queryWithTimeout` from Step 1. Use `unstable_cache` per function:
+
+```ts
+export const getShops = unstable_cache(
+  async () => { /* supabase select */ },
+  ['shops-list'],
+  { tags: ['shops'], revalidate: 60 }
+);
+```
+
+#### 3b — Server actions (write + revalidate)
+
+| File | Actions |
+|------|---------|
+| `src/lib/actions/areas.ts` | `createArea`, `deleteArea`, `createSubArea`, `deleteSubArea` → `revalidatePath('/areas')` |
+| `src/lib/actions/distributors.ts` | `createDistributor`, `deleteDistributor` |
+| `src/lib/actions/staff.ts` | `createStaff`, `deleteStaff` |
+| `src/lib/actions/shops.ts` | `createShop`, `updateShop`, `deleteShop`, `uploadShopPhotos`, `deleteShopPhoto` |
+
+**Acceptance**
+
+- [ ] No page file imports `@supabase/supabase-js` for CRUD (auth forms excepted)
+- [ ] Every mutation calls `revalidatePath` for affected routes
+- [ ] Failed requests surface within 10 seconds
+
+---
+
+### Step 4 — Areas module
+
+**Routes:** `/areas`, `/areas/add`, `/areas/sub-areas/add`
+
+| File | Notes |
+|------|-------|
+| `src/app/(dashboard)/areas/page.tsx` | Server Component: fetch areas + sub areas; expandable rows; delete → `ConfirmDialog` |
+| `src/app/(dashboard)/areas/add/page.tsx` | `FormField` + `LoadingButton`; `createArea` action |
+| `src/app/(dashboard)/areas/sub-areas/add/page.tsx` | `SelectField` (area) + name; sub area name required only here |
+
+**Components (optional extract)**
+
+- `src/components/areas/area-list-item.tsx` — expandable area + nested sub areas
+
+**Acceptance**
+
+- [ ] Add area → redirects to `/areas`
+- [ ] Delete area shows confirmation with area name
+- [ ] Sub areas listed under parent; delete sub area works
+- [ ] Mobile: full-width rows, 44px delete buttons
+
+---
+
+### Step 5 — Distributors & staff module
+
+**Routes:** `/distributors`, `/distributors/add`, `/staff/add`
+
+| File | Notes |
+|------|-------|
+| `src/app/(dashboard)/distributors/page.tsx` | Two sections: distributors list + staff list; `StaffRoleBadge` |
+| `src/app/(dashboard)/distributors/add/page.tsx` | Single name field |
+| `src/app/(dashboard)/staff/add/page.tsx` | Name, role `SelectField`, distributor `SelectField` |
+
+**Acceptance**
+
+- [ ] Staff row shows OB / SM / Both badge colors
+- [ ] Delete distributor/staff uses `ConfirmDialog`
+- [ ] Staff filter logic ready for shops page (OB/SM/Both rules in [Staff Role Logic](#staff-role-logic))
+
+---
+
+### Step 6 — Shop-specific reusable components
+
+**Goal:** Build feature components on top of `common/*` + shadcn `ui/*`.
+
+| File | Built with |
+|------|------------|
+| `src/components/shops/location-input.tsx` | Two `FormField` number inputs + maps preview link |
+| `src/components/shops/photo-upload.tsx` | Client component; max 5; thumbnails + remove; uses `<input type="file" accept="image/*">` |
+| `src/components/shops/shop-filters.tsx` | Grid of `SelectField`; sub area disabled until area chosen; **client-side** filter callback |
+| `src/components/shops/shop-list-item.tsx` | Expandable row; chevron; horizontal photo scroll 80×80; `ConfirmDialog` for delete |
+| `src/components/shops/distributor-history-list.tsx` | Timeline from `getDistributorHistory` or props |
+| `src/components/shops/shop-form.tsx` | Shared add/edit form: all optional fields per spec |
+| `src/components/shops/index.ts` | Barrel exports |
+
+**Acceptance**
+
+- [ ] `ShopForm` used by both add and edit pages (DRY)
+- [ ] No `<table>` in list — div rows with `border-b` only
+- [ ] Shop name uses `truncate` / `text-ellipsis`
+
+---
+
+### Step 7 — Shops list page (`/shops`)
+
+| File | Notes |
+|------|-------|
+| `src/app/(dashboard)/shops/page.tsx` | Server: parallel fetch shops, areas, distributors, staff. Pass to client wrapper |
+| `src/components/shops/shops-page-client.tsx` | Holds filter state; filters in memory; PDF button; renders `ShopFilters` + list |
+
+**Acceptance**
+
+- [ ] All six filters work together instantly (no refetch on change)
+- [ ] Expand row shows photos, address, hint, maps link, distributor, staff names, area
+- [ ] Delete shop works with confirmation
+- [ ] Tap shop name → `/shops/[id]`
+- [ ] PDF export button visible (wired in Step 10)
+
+---
+
+### Step 8 — Add shop (`/shops/add`)
+
+| File | Notes |
+|------|-------|
+| `src/app/(dashboard)/shops/add/page.tsx` | Load areas, distributors for selects; render `ShopForm` |
+| `src/lib/actions/shops.ts` | Insert shop → upload photos to `shop-photos/{shop_id}/` → insert `shop_photos` rows |
+
+**Flow**
+
+1. User fills optional fields + photos (client preview only)
+2. Submit → `LoadingButton` loading
+3. Create shop row → upload files in parallel → redirect `/shops`
+
+**Acceptance**
+
+- [ ] No required field validation anywhere
+- [ ] Up to 5 photos; rejects 6th with message
+- [ ] Location preview matches [Google Maps Integration](#google-maps-integration)
+
+---
+
+### Step 9 — Shop detail & edit (`/shops/[id]`, `/shops/[id]/edit`)
+
+| File | Notes |
+|------|-------|
+| `src/app/(dashboard)/shops/[id]/page.tsx` | All fields; photo gallery (tap → full screen via `Dialog` or `Sheet`); maps button; `DistributorHistoryList`; edit/delete |
+| `src/app/(dashboard)/shops/[id]/edit/page.tsx` | `ShopForm` prefilled; signed photo URLs (1h expiry) for existing images |
+| `src/lib/queries/shops.ts` | `getSignedPhotoUrls(paths)` using `createSignedUrl` |
+
+**Acceptance**
+
+- [ ] Distributor change on edit triggers DB trigger (verify in Supabase)
+- [ ] "Open in Maps" only when lat/lng present
+- [ ] Delete shop cascades photos + history
+
+---
+
+### Step 10 — PDF export
+
+| File | Notes |
+|------|-------|
+| `src/lib/pdf.ts` | `exportShopsPdf(shops)` using jsPDF + jspdf-autotable |
+| Wire in `shops-page-client.tsx` | Export **filtered** list only |
+
+**Columns:** Sr No, Shop Name, Shopkeeper, Category, Phone, Address, Maps Link (or "—")
+
+**File name:** `ms-foods-shops-YYYY-MM-DD.pdf`
+
+**Acceptance**
+
+- [ ] PDF reflects active filters, not full database
+- [ ] Works on desktop; button accessible on mobile (may open download)
+
+---
+
+### Step 11 — Auth polish & edge cases
+
+| Task | Details |
+|------|---------|
+| Login errors | Show Supabase message via `ErrorMessage` |
+| Session expiry | Middleware already redirects; optional toast on 401 |
+| Forgot password | Verify OTP flow with test email |
+| Sign out | Add button in `Navbar` → `supabase.auth.signOut()` → `/login` |
+
+**Acceptance**
+
+- [ ] Unauthenticated user cannot access `/shops`
+- [ ] Authenticated user on `/login` redirects to `/`
+
+---
+
+### Step 12 — Final QA & deploy
+
+#### Mobile checklist
+
+- [ ] Bottom nav visible &lt; `md`, top nav on desktop
+- [ ] No horizontal scroll on any page
+- [ ] Filter bar 2-column grid on small screens
+- [ ] Body text ≥ 14px
+
+#### Performance checklist
+
+- [ ] Lighthouse mobile reasonable (no duplicate fetches)
+- [ ] List pages use `loading.tsx`
+- [ ] Cached reads; mutations revalidate only affected paths
+
+#### Deploy
+
+- [ ] `npm run build` passes
+- [ ] Push to GitHub → Vercel → env vars set
+- [ ] Smoke test production: login → add area → add shop → export PDF
+
+---
+
+### Progress tracker (quick view)
+
+| Step | Area | Status |
+|------|------|--------|
+| 0 | Supabase + env | ⬜ Your setup |
+| 1 | Utils & timeout | ⬜ |
+| 2 | Loading UI | ⬜ |
+| 3 | Queries & actions | ⬜ |
+| 4 | Areas CRUD | ⬜ |
+| 5 | Distributors & staff | ⬜ |
+| 6 | Shop components | ⬜ |
+| 7 | Shops list + filters | ⬜ |
+| 8 | Add shop + photos | ⬜ |
+| 9 | Shop detail & edit | ✅ |
+| 10 | PDF export | ✅ |
+| 11 | Auth polish | ✅ |
+| 12 | QA & deploy | ✅ See [`DEPLOY.md`](DEPLOY.md) |
+
+**Already done in repo:** Next.js 14 + `src/` structure, Supabase clients, middleware, shadcn `ui/*`, `common/*` wrappers, auth pages, dashboard, navbar, TypeScript DB types, placeholder list pages.
+
+---
+
+### Suggested order if pair-programming with AI
+
+1. *"Implement Step 3 — queries and server actions for areas, distributors, staff, shops"*
+2. *"Implement Step 4 — areas pages"*
+3. *"Implement Step 5 — distributors and staff pages"*
+4. *"Implement Steps 6–7 — shop components and shops list"*
+5. *"Implement Steps 8–9 — add/edit/detail shop with photo upload"*
+6. *"Implement Step 10 — PDF export"*
+7. *"Implement Steps 11–12 — sign out, QA fixes, build"*
+
+Each prompt can reference this README section and the acceptance checkboxes for that step.

@@ -2,26 +2,139 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: 40 28% 97%;
+    --foreground: 162 32% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 162 32% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 162 32% 11%;
+    --primary: 158 48% 22%;
+    --primary-foreground: 40 30% 98%;
+    --secondary: 40 22% 93%;
+    --secondary-foreground: 162 28% 18%;
+    --muted: 40 18% 94%;
+    --muted-foreground: 162 12% 42%;
+    --accent: 38 82% 52%;
+    --accent-foreground: 162 40% 10%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 40 14% 88%;
+    --input: 40 14% 86%;
+    --ring: 158 48% 32%;
+    --radius: 0.75rem;
+    --chart-1: 158 48% 32%;
+    --chart-2: 38 82% 52%;
+    --chart-3: 162 20% 45%;
+    --chart-4: 40 30% 70%;
+    --chart-5: 0 72% 51%;
+    --sidebar: 158 42% 16%;
+    --sidebar-foreground: 40 28% 96%;
+    --sidebar-primary: 38 82% 55%;
+    --sidebar-primary-foreground: 162 40% 10%;
+    --sidebar-accent: 158 35% 22%;
+    --sidebar-accent-foreground: 40 28% 96%;
+    --sidebar-border: 158 30% 24%;
+    --sidebar-ring: 38 82% 55%;
+    --brand-deep: 158 48% 18%;
+    --brand-glow: 38 90% 62%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply overflow-x-hidden bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+    font-size: 0.9375rem;
+  }
+
+  ::selection {
+    @apply bg-primary/15 text-foreground;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .mesh-background {
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(
+        ellipse 80% 50% at 50% -20%,
+        hsl(158 48% 22% / 0.07),
+        transparent
+      ),
+      radial-gradient(
+        ellipse 60% 40% at 100% 0%,
+        hsl(38 82% 52% / 0.06),
+        transparent
+      ),
+      radial-gradient(
+        ellipse 50% 30% at 0% 100%,
+        hsl(158 48% 22% / 0.04),
+        transparent
+      );
+  }
+
+  .surface-elevated {
+    @apply rounded-2xl border border-border/80 bg-card shadow-[0_1px_2px_hsl(162_32%_11%/0.04),0_8px_24px_hsl(162_32%_11%/0.06)];
+  }
+
+  .surface-subtle {
+    @apply rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm;
+  }
+
+  .text-display {
+    font-family: var(--font-display), ui-serif, Georgia, serif;
+    @apply tracking-tight text-foreground;
+  }
+
+  .nav-pill-active {
+    @apply bg-primary text-primary-foreground shadow-[0_2px_8px_hsl(158_48%_22%/0.25)];
+  }
+
+  .input-premium {
+    @apply h-11 rounded-xl border-input/80 bg-white shadow-[inset_0_1px_2px_hsl(162_32%_11%/0.04)] transition-[box-shadow,border-color] focus-visible:border-primary/40 focus-visible:shadow-[0_0_0_3px_hsl(158_48%_22%/0.12)];
+  }
+
+  .btn-premium {
+    @apply h-11 rounded-xl text-[0.9375rem] font-semibold shadow-[0_1px_2px_hsl(162_32%_11%/0.08),0_4px_12px_hsl(158_48%_22%/0.18)] transition-[transform,box-shadow] active:scale-[0.98];
+  }
+
+  .auth-panel-gradient {
+    background:
+      linear-gradient(
+        165deg,
+        hsl(158 48% 14%) 0%,
+        hsl(158 42% 20%) 45%,
+        hsl(162 35% 16%) 100%
+      );
+  }
+
+  .auth-grid-pattern {
+    background-image:
+      linear-gradient(hsl(40 30% 98% / 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(40 30% 98% / 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .safe-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 }
