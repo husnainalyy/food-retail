@@ -13,13 +13,11 @@ export type ReportHeaderOptions = {
 };
 
 export function createReportDoc(orientation: ReportOrientation = "portrait"): jsPDF {
-  const doc = new jsPDF({
+  return new jsPDF({
     orientation,
     unit: "mm",
     format: "a4",
   });
-  installPageFooter(doc);
-  return doc;
 }
 
 export function installPageFooter(doc: jsPDF): void {

@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Store } from "lucide-react";
 
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { ShopFiltersBar } from "@/components/shops/shop-filters";
-import { ShopListItem } from "@/components/shops/shop-list-item";
+import { ShopsTable } from "@/components/shops/shops-table";
 import { buttonVariants } from "@/components/ui/button";
 import { ExportPdfButton } from "@/components/common/export-pdf-button";
-import { exportAllShopsPdf, prepareShopPhotosForPdf } from "@/lib/pdf";
+import { runAllShopsPdfExport } from "@/lib/pdf/client-exports";
 import { hasActiveShopFilters } from "@/lib/shops/filter-shops";
 import {
   emptyShopFilters,
@@ -58,7 +58,7 @@ export function ShopsPageClient({
         }
       />
 
-      <div className="surface-elevated mb-4 p-4">
+      <div className="surface-elevated mb-4 space-y-4 p-4 sm:p-5">
         <ShopFiltersBar
           areas={areas}
           distributors={distributors}
@@ -66,23 +66,27 @@ export function ShopsPageClient({
           filters={filters}
           onChange={setFilters}
         />
-      </div>
 
-      <div className="mb-4 flex justify-end">
-        <ExportPdfButton
-          disabled={filtered.length === 0}
-          loadingLabel="Loading photos…"
-          onClick={async () => {
-            const photosByShopId = await prepareShopPhotosForPdf(
-              filtered.map((s) => s.id)
-            );
-            await exportAllShopsPdf(
-              filtered,
-              photosByShopId,
-              filtersActive ? "Filtered export — current list only" : undefined
-            );
-          }}
-        />
+        <div className="flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Store className="size-4 shrink-0 text-primary" aria-hidden />
+            {filtered.length === shops.length
+              ? `Showing all ${shops.length} shops`
+              : `Showing ${filtered.length} matching shops`}
+            {filtersActive ? " · filters active" : ""}
+          </p>
+          <ExportPdfButton
+            disabled={filtered.length === 0}
+            loadingLabel="Loading photos…"
+            className="w-full sm:w-auto"
+            onClick={async () => {
+              await runAllShopsPdfExport(
+                filtered,
+                filtersActive ? "Filtered export — current list only" : undefined
+              );
+            }}
+          />
+        </div>
       </div>
 
       {filtered.length === 0 ? (
@@ -102,18 +106,7 @@ export function ShopsPageClient({
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-soft">
-          <div className="hidden border-b border-border/80 bg-muted/30 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:grid sm:grid-cols-[3rem_minmax(0,1.4fr)_minmax(0,1fr)_5rem_6rem_5.5rem] sm:gap-3">
-            <span>#</span>
-            <span>Shop</span>
-            <span>Shopkeeper</span>
-            <span>Cat.</span>
-            <span>Phone</span>
-          </div>
-          {filtered.map((shop, index) => (
-            <ShopListItem key={shop.id} shop={shop} srNo={index + 1} />
-          ))}
-        </div>
+        <ShopsTable shops={filtered} />
       )}
     </>
   );

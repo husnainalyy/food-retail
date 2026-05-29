@@ -15,6 +15,27 @@ export const PDF_BRAND = {
   historyRemoved: [140, 145, 142] as [number, number, number],
 };
 
+/** Clean invoice-style palette for shop owner PDFs */
+export const PDF_PROFILE = {
+  accent: [37, 99, 235] as [number, number, number],
+  accentLight: [239, 246, 255] as [number, number, number],
+  text: [30, 41, 59] as [number, number, number],
+  label: [100, 116, 139] as [number, number, number],
+  border: [226, 232, 240] as [number, number, number],
+  note: [148, 163, 184] as [number, number, number],
+  white: [255, 255, 255] as [number, number, number],
+};
+
+export const PDF_PROFILE_FONT = {
+  hero: 22,
+  shopName: 14,
+  section: 11,
+  body: 10,
+  label: 8,
+  small: 8.5,
+  meta: 9,
+};
+
 export const PDF_FONT = {
   brand: 20,
   title: 15,

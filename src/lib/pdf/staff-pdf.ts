@@ -3,6 +3,7 @@ import {
   drawReportHeader,
   drawSectionTitle,
   drawSummaryKpis,
+  installPageFooter,
   saveReport,
 } from "@/lib/pdf/document";
 import {
@@ -66,6 +67,7 @@ function exportStaffListPdf(
     })),
   });
 
+  installPageFooter(doc);
   saveReport(doc, slug);
 }
 
@@ -159,5 +161,6 @@ export function exportStaffPdf(data: StaffDetailPdfData): void {
     });
   }
 
+  installPageFooter(doc);
   saveReport(doc, `staff-${member.name}`);
 }

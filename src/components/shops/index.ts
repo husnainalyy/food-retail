@@ -7,5 +7,5 @@ export { LocationInput } from "./location-input";
 export { PhotoUpload, getNewPhotoFiles, type PhotoPreview } from "./photo-upload";
 export { ShopFiltersBar } from "./shop-filters";
 export { ShopForm, formValuesToPayload, shopToFormValues, type ShopFormValues } from "./shop-form";
-export { ShopListItem } from "./shop-list-item";
+export { ShopsTable, ShopListItem } from "./shops-table";
 export { ShopsPageClient } from "./shops-page-client";

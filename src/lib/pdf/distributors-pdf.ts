@@ -3,6 +3,7 @@ import {
   drawReportHeader,
   drawSectionTitle,
   drawSummaryKpis,
+  installPageFooter,
   saveReport,
 } from "@/lib/pdf/document";
 import {
@@ -70,6 +71,7 @@ export function exportAllDistributorsPdf(
     }),
   });
 
+  installPageFooter(doc);
   saveReport(doc, "distributors-directory");
 }
 
@@ -178,5 +180,6 @@ export function exportDistributorPdf(data: DistributorDetailPdfData): void {
     });
   }
 
+  installPageFooter(doc);
   saveReport(doc, `distributor-${distributor.name}`);
 }

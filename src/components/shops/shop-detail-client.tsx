@@ -17,7 +17,7 @@ import {
 
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { ExportPdfButton } from "@/components/common/export-pdf-button";
-import { exportShopPdf, prepareShopProfilePdf } from "@/lib/pdf";
+import { runShopProfilePdfExport } from "@/lib/pdf/client-exports";
 import { ErrorMessage } from "@/components/common/error-message";
 import { StaffRoleBadge } from "@/components/common/staff-role-badge";
 import { DistributorHistoryList } from "@/components/shops/distributor-history-list";
@@ -164,13 +164,7 @@ export function ShopDetailClient({
         <ExportPdfButton
           label="Download PDF"
           onClick={async () => {
-            const pdfData = await prepareShopProfilePdf(shop.id);
-            await exportShopPdf({
-              shop,
-              photos: pdfData.photos,
-              distributor: pdfData.distributor,
-              assignedStaff: pdfData.assignedStaff,
-              distributorRoster: pdfData.distributorRoster,
+            await runShopProfilePdfExport(shop, {
               distributorHistory,
               shopStaffHistory: shopStaffHistoryAvailable ? shopStaffHistory : [],
             });
