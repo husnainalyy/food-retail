@@ -60,7 +60,7 @@ function renderStaffGroup(
   members: StaffWithDistributor[],
   emptyMessage: string
 ): number {
-  let y = drawSectionTitle(doc, startY, title);
+  const y = drawSectionTitle(doc, startY, title);
 
   if (members.length === 0) {
     return drawParagraph(doc, y, emptyMessage);

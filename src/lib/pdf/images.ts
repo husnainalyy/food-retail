@@ -92,7 +92,6 @@ export function drawShopPhotosRow(
   const photos = images.slice(0, maxPhotos);
   if (photos.length === 0) return startY;
 
-  const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const marginX = PDF_LAYOUT.marginX;
   const contentW = getContentWidth(doc);
